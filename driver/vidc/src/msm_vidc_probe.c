@@ -40,7 +40,8 @@ const char video_banner[] = "Video-Banner: (" __stringify(VIDEO_COMPILE_BY) "@"
 
 static inline bool is_video_device(struct device *dev)
 {
-	return !!(of_device_is_compatible(dev->of_node, "qcom,sm8450-vidc") ||
+	return !!(of_device_is_compatible(dev->of_node, "qcom,sm6450-vidc") ||
+		of_device_is_compatible(dev->of_node, "qcom,sm8450-vidc") ||
 		of_device_is_compatible(dev->of_node, "qcom,sm8550-vidc") ||
 		of_device_is_compatible(dev->of_node, "qcom,sm8550-vidc-v2") ||
 		of_device_is_compatible(dev->of_node, "qcom,sm8650-vidc") ||
@@ -114,6 +115,7 @@ static struct attribute_group msm_vidc_core_attr_group = {
 };
 
 static const struct of_device_id msm_vidc_dt_match[] = {
+	{.compatible = "qcom,sm6450-vidc"},
 	{.compatible = "qcom,sm8450-vidc"},
 	{.compatible = "qcom,sm8550-vidc"},
 	{.compatible = "qcom,sm8550-vidc-v2"},
