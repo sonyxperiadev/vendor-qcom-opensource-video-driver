@@ -1,0 +1,1 @@
+#define CONFIG_MSM_VIDC_PARROT   1
