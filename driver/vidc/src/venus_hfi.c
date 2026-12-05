@@ -1497,11 +1497,18 @@ int venus_hfi_session_pause(struct msm_vidc_inst *inst, enum msm_vidc_port_type 
 int venus_hfi_session_resume(struct msm_vidc_inst *inst,
 	enum msm_vidc_port_type port, u32 payload)
 {
+	struct msm_vidc_core *core = inst->core;
+	u32 payload_type = HFI_PAYLOAD_U32;
 	int rc = 0;
 
 	if (port != INPUT_PORT && port != OUTPUT_PORT) {
 		i_vpr_e(inst, "%s: invalid port %d\n", __func__, port);
 		return -EINVAL;
+	}
+
+	/* IRIS2 firmware fails to parse RESUME carrying a payload */
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_4P) {
+		payload_type = HFI_PAYLOAD_NONE;
 	}
 
 	rc = venus_hfi_session_command(inst,
@@ -1510,9 +1517,9 @@ int venus_hfi_session_resume(struct msm_vidc_inst *inst,
 				HFI_HOST_FLAGS_INTR_REQUIRED),
 				get_hfi_port(inst, port),
 				inst->session_id,
-				HFI_PAYLOAD_U32,
-				&payload,
-				sizeof(u32),
+				payload_type,
+				payload_type == HFI_PAYLOAD_NONE ? NULL : &payload,
+				payload_type == HFI_PAYLOAD_NONE ? 0 : sizeof(u32),
 				__func__);
 	if (rc)
 		return rc;
