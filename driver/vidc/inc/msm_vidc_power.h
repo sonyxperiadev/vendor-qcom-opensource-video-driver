@@ -240,6 +240,7 @@ static inline int __bpp(enum msm_vidc_colorformat_type f)
 	case MSM_VIDC_FMT_NV21:
 	case MSM_VIDC_FMT_NV12C:
 	case MSM_VIDC_FMT_RGBA8888C:
+	case MSM_VIDC_FMT_RGBA8888:
 		return 8;
 	case MSM_VIDC_FMT_P010:
 	case MSM_VIDC_FMT_TP10C:
