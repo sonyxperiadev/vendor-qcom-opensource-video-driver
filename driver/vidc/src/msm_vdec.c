@@ -1069,6 +1069,7 @@ static int msm_vdec_subscribe_property(struct msm_vidc_inst *inst,
 int msm_vdec_subscribe_metadata(struct msm_vidc_inst *inst,
 	enum msm_vidc_port_type port)
 {
+	struct msm_vidc_core *core = inst->core;
 	int rc = 0;
 	u32 payload[32] = {0};
 	u32 i, count = 0;
@@ -1109,6 +1110,18 @@ int msm_vdec_subscribe_metadata(struct msm_vidc_inst *inst,
 	} else {
 		i_vpr_e(inst, "%s: invalid port: %d\n", __func__, port);
 		return -EINVAL;
+	}
+
+	/*
+	 * IRIS2 firmware rejects an empty input port metadata subscription
+	 * with HFI_INFO_UNSUPPORTED, so skip it as the downstream IRIS2
+	 * driver does.
+	 */
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_4P &&
+	    port == INPUT_PORT && !count) {
+		i_vpr_l(inst, "%s: skip empty input port subscription\n",
+			__func__);
+		return 0;
 	}
 
 	rc = msm_vidc_session_command(inst,
