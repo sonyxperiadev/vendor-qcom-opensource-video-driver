@@ -202,6 +202,7 @@ enum vpu_version {
 	VPU_VERSION_IRIS33 = 1,
 	VPU_VERSION_IRIS33_2P, // IRIS3 2 PIPE
 	VPU_VERSION_IRIS2_2P, // IRIS2 2 PIPE
+	VPU_VERSION_IRIS2_4P, // IRIS2 4 PIPE
 };
 
 struct msm_vidc_platform_data {
