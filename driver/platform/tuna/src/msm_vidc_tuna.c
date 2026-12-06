@@ -4538,6 +4538,7 @@ static const struct msm_vidc_platform_data tuna_data_v0 = {
 	.pas_id = 9,
 	.supports_mmrm = 0,
 	.vpu_ver = VPU_VERSION_IRIS33_2P,
+	.clock_source_scaling_ratio = 3,
 
 	/* caps related resorces */
 	.core_data = core_data_tuna_v0,
@@ -4614,6 +4615,7 @@ static const struct msm_vidc_platform_data tuna_data_v1 = {
 	.fwname = "vpu30_2v",
 	.pas_id = 9,
 	.supports_mmrm = 0,
+	.clock_source_scaling_ratio = 3,
 
 	/* caps related resorces */
 	.core_data = core_data_tuna_v1,

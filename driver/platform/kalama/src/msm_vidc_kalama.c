@@ -2758,6 +2758,7 @@ static const struct msm_vidc_platform_data kalama_data = {
 	.fwname = "vpu30_4v",
 	.pas_id = 9,
 	.supports_mmrm = 1,
+	.clock_source_scaling_ratio = 3,
 
 	/* caps related resorces */
 	.core_data = core_data_kalama,
@@ -2830,6 +2831,7 @@ static const struct msm_vidc_platform_data kalama_data_v2 = {
 	.fwname = "vpu30_4v",
 	.pas_id = 9,
 	.supports_mmrm = 1,
+	.clock_source_scaling_ratio = 3,
 
 	/* caps related resorces */
 	.core_data = core_data_kalama,

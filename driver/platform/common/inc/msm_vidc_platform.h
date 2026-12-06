@@ -243,6 +243,7 @@ struct msm_vidc_platform_data {
 	unsigned int efuse_data_size;
 	unsigned int sku_version;
 	unsigned int vpu_ver;
+	u32 clock_source_scaling_ratio;
 	struct msm_vidc_format_capability *format_data;
 	const u32 *psc_avc_tbl;
 	unsigned int psc_avc_tbl_size;
