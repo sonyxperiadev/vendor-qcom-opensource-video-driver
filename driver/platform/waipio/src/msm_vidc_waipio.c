@@ -2535,6 +2535,7 @@ static const struct msm_vidc_platform_data waipio_data = {
 	.vpu_ver = VPU_VERSION_IRIS2_4P,
 	.pas_id = 9,
 	.supports_mmrm = 1,
+	.clock_source_scaling_ratio = 3,
 
 	/* caps related resorces */
 	.core_data = core_data_waipio,

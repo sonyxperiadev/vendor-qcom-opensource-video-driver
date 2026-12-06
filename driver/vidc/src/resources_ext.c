@@ -389,14 +389,14 @@ static int __set_clk_rate(struct msm_vidc_core *core, struct clock_info *cl,
 	 * and used for scaling.
 	 * TODO: Remove this scaling if using source clock instead of branch clock.
 	 */
-	srate = rate * MSM_VIDC_CLOCK_SOURCE_SCALING_RATIO;
+	srate = rate * core->platform->data.clock_source_scaling_ratio;
 
 	/* bail early if requested clk rate is not changed */
 	if (rate == cl->prev)
 		return 0;
 
 	d_vpr_p("Scaling clock %s to %llu, prev %llu\n",
-		cl->name, srate, cl->prev * MSM_VIDC_CLOCK_SOURCE_SCALING_RATIO);
+		cl->name, srate, cl->prev * core->platform->data.clock_source_scaling_ratio);
 
 	if (is_mmrm_supported(core)) {
 		/* set clock rate to mmrm driver */
@@ -437,14 +437,14 @@ static int __set_clk_rate(struct msm_vidc_core *core, struct clock_info *cl,
 	 * and used for scaling.
 	 * TODO: Remove this scaling if using source clock instead of branch clock.
 	 */
-	srate = rate * MSM_VIDC_CLOCK_SOURCE_SCALING_RATIO;
+	srate = rate * core->platform->data.clock_source_scaling_ratio;
 
 	/* bail early if requested clk rate is not changed */
 	if (rate == cl->prev)
 		return 0;
 
 	d_vpr_p("Scaling clock %s to %llu, prev %llu\n",
-		cl->name, srate, cl->prev * MSM_VIDC_CLOCK_SOURCE_SCALING_RATIO);
+		cl->name, srate, cl->prev * core->platform->data.clock_source_scaling_ratio);
 
 	rc = clk_set_rate(cl->clk, srate);
 	if (rc) {

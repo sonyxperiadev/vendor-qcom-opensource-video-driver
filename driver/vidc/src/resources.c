@@ -1398,7 +1398,7 @@ static int __prepare_enable_clock(struct msm_vidc_core *core,
 			 * attempts to multiply again. So divide scaling ratio before calling
 			 * __set_clk_rate.
 			 */
-			rate = rate / MSM_VIDC_CLOCK_SOURCE_SCALING_RATIO;
+			rate = rate / core->platform->data.clock_source_scaling_ratio;
 			__set_clk_rate(core, cl, rate);
 		}
 
