@@ -323,6 +323,10 @@ static int __power_off_iris2_hardware(struct msm_vidc_core *core)
 				__func__, i, value);
 	}
 
+	/* IRIS2 1 pipe has no AON MVP NoC */
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P)
+		goto skip_aon_mvp_noc;
+
 	/* Apply partial reset on MSF interface and wait for ACK */
 	rc = __write_register(core, AON_WRAPPER_MVP_NOC_RESET_REQ, 0x3);
 	if (rc)
@@ -343,6 +347,7 @@ static int __power_off_iris2_hardware(struct msm_vidc_core *core)
 	if (rc)
 		d_vpr_h("%s: AON_WRAPPER_MVP_NOC_RESET de-assert failed\n", __func__);
 
+skip_aon_mvp_noc:
 	/*
 	 * Reset both sides of 2 ahb2ahb_bridges (TZ and non-TZ)
 	 * do we need to check status register here?
@@ -369,6 +374,15 @@ disable_power:
 		d_vpr_e("%s: disable unprepare video_cc_mvs0_clk failed\n", __func__);
 		rc = 0;
 	}
+	/* IRIS2 1 pipe has separate MVS0 AXI clock */
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P) {
+		rc = call_res_op(core, clk_disable, core, "video_cc_mvs0_axi_clk");
+		if (rc) {
+			d_vpr_e("%s: disable unprepare video_cc_mvs0_axi_clk failed\n",
+				__func__);
+			rc = 0;
+		}
+	}
 
 	return rc;
 }
@@ -384,6 +398,23 @@ static int __power_off_iris2_controller(struct msm_vidc_core *core)
 	rc = __write_register(core, CPU_CS_X2RPMh_IRIS2, 0x3);
 	if (rc)
 		return rc;
+
+	/*
+	 * IRIS2 1 pipe has no AON MVP NoC and no Iris CPU NoC low power
+	 * handshake, put the debug bridge to low power instead.
+	 */
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P) {
+		rc = __write_register(core, WRAPPER_DEBUG_BRIDGE_LPI_CONTROL_IRIS2, 0x7);
+		if (rc)
+			return rc;
+
+		rc = __read_register_with_poll_timeout(core,
+				WRAPPER_DEBUG_BRIDGE_LPI_STATUS_IRIS2, 0x7, 0x7, 200, 2000);
+		if (rc)
+			d_vpr_h("%s: debug bridge low power failed\n", __func__);
+
+		goto release_debug_bridge;
+	}
 
 	/* set MNoC to low power, set PD_NOC_QREQ (bit 0) */
 	rc = __write_register_masked(core, AON_WRAPPER_MVP_NOC_LPI_CONTROL,
@@ -407,6 +438,7 @@ static int __power_off_iris2_controller(struct msm_vidc_core *core)
 	if (rc)
 		d_vpr_h("%s: WRAPPER_IRIS_CPU_NOC_LPI_CONTROL failed\n", __func__);
 
+release_debug_bridge:
 	/* Debug bridge LPI release */
 	rc = __write_register(core, WRAPPER_DEBUG_BRIDGE_LPI_CONTROL_IRIS2, 0x0);
 	if (rc)
@@ -416,6 +448,10 @@ static int __power_off_iris2_controller(struct msm_vidc_core *core)
 			0xffffffff, 0x0, 200, 2000);
 	if (rc)
 		d_vpr_h("%s: debug bridge release failed\n", __func__);
+
+	/* IRIS2 1 pipe has no MVP QNS4PDXFIFO */
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P)
+		goto skip_qns4pdxfifo_reset;
 
 	/* Reset MVP QNS4PDXFIFO */
 	rc = __write_register(core, WRAPPER_TZ_CTL_AXI_CLOCK_CONFIG, 0x3);
@@ -434,6 +470,7 @@ static int __power_off_iris2_controller(struct msm_vidc_core *core)
 	if (rc)
 		return rc;
 
+skip_qns4pdxfifo_reset:
 	/* When the vcodec GDSC is powered on and then moves into HW control. As it moves into HW
 	 * control, vcodec is initiated with power down sequence then driver requests for migrating
 	 * GDSC into sw control, which implies power up sequence for GDSC. Due to b2b switch of
@@ -446,11 +483,31 @@ static int __power_off_iris2_controller(struct msm_vidc_core *core)
 	if (rc)
 		return rc;
 
+	/* IRIS2 1 pipe has separate AHB clock */
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P) {
+		rc = call_res_op(core, clk_disable, core, "video_cc_venus_ahb_clk");
+		if (rc) {
+			d_vpr_e("%s: disable unprepare video_cc_venus_ahb_clk failed\n",
+				__func__);
+			rc = 0;
+		}
+	}
+
 	/* Turn off MVP MVS0C core clock */
 	rc = call_res_op(core, clk_disable, core, "video_cc_mvs0c_clk");
 	if (rc) {
 		d_vpr_e("%s: disable unprepare video_cc_mvs0c_clk failed\n", __func__);
 		rc = 0;
+	}
+
+	/* IRIS2 1 pipe controller AXI clock comes from video clock controller */
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P) {
+		rc = call_res_op(core, clk_disable, core, "gcc_video_axi0_clk");
+		if (rc) {
+			d_vpr_e("%s: disable unprepare gcc_video_axi0_clk failed\n",
+				__func__);
+			rc = 0;
+		}
 	}
 
 	/* power down process */
@@ -516,8 +573,17 @@ static int __power_on_iris2_controller(struct msm_vidc_core *core)
 	if (rc)
 		goto fail_clk_controller;
 
+	/* IRIS2 1 pipe has separate AHB clock */
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P) {
+		rc = call_res_op(core, clk_enable, core, "video_cc_venus_ahb_clk");
+		if (rc)
+			goto fail_clk_ahb;
+	}
+
 	return 0;
 
+fail_clk_ahb:
+	call_res_op(core, clk_disable, core, "video_cc_mvs0c_clk");
 fail_clk_controller:
 	call_res_op(core, clk_disable, core, "gcc_video_axi0_clk");
 fail_clk_axi:
@@ -552,6 +618,13 @@ static int __power_on_iris2_hardware(struct msm_vidc_core *core)
 	if (rc)
 		goto fail_sw_ctrl;
 
+	/* IRIS2 1 pipe has separate MVS0 AXI clock */
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P) {
+		rc = call_res_op(core, clk_enable, core, "video_cc_mvs0_axi_clk");
+		if (rc)
+			goto fail_clk_axi;
+	}
+
 	rc = call_res_op(core, clk_enable, core, "video_cc_mvs0_clk");
 	if (rc)
 		goto fail_clk_controller;
@@ -559,6 +632,9 @@ static int __power_on_iris2_hardware(struct msm_vidc_core *core)
 	return 0;
 
 fail_clk_controller:
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P)
+		call_res_op(core, clk_disable, core, "video_cc_mvs0_axi_clk");
+fail_clk_axi:
 	call_res_op(core, gdsc_hw_ctrl, core);
 fail_sw_ctrl:
 fail_power_on_substate:

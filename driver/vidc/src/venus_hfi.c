@@ -1507,7 +1507,8 @@ int venus_hfi_session_resume(struct msm_vidc_inst *inst,
 	}
 
 	/* IRIS2 firmware fails to parse RESUME carrying a payload */
-	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_4P) {
+	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_4P ||
+	    core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P) {
 		payload_type = HFI_PAYLOAD_NONE;
 	}
 
