@@ -1,5 +1,6 @@
 load("//build/kernel/kleaf:kernel.bzl", "ddk_module", "ddk_submodule")
 load("//build/bazel_common_rules/dist:dist.bzl", "copy_to_dist_dir")
+load("//build:somc.bzl", "KERNEL")
 
 def _register_module_to_map(module_map, name, path, config_option, srcs, config_srcs, deps, config_deps):
     processed_config_srcs = {}
@@ -56,12 +57,12 @@ def video_module_entry(hdrs = []):
 
 def define_target_variant_modules(target, variant, registry, modules, config_options = []):
     kernel_build = "{}_{}".format(target, variant)
-    kernel_build_label = "//msm-kernel:{}".format(kernel_build)
+    kernel_build_label = "{}:{}".format(KERNEL, kernel_build)
     modules = [registry.get(module_name) for module_name in modules]
     options = _get_kernel_build_options(modules, config_options)
     build_print = lambda message : print("{}: {}".format(kernel_build, message))
     formatter = lambda s : s.replace("%b", kernel_build).replace("%t", target)
-    headers = ["//msm-kernel:all_headers"] +  registry.hdrs + [":{}_headers".format(target)]
+    headers = [KERNEL + ":all_headers"] +  registry.hdrs + [":{}_headers".format(target)]
     print(headers)
     all_module_rules = []
 
@@ -103,7 +104,7 @@ def define_lunch_target_variant_modules(target, variant, registry, modules, lunc
     kernel_build = "{}_{}".format(target, variant)
     print("kernel_build: "+ kernel_build)
 
-    kernel_build_label = "//msm-kernel:{}".format(kernel_build)
+    kernel_build_label = "{}:{}".format(KERNEL, kernel_build)
     print(kernel_build_label)
 
     if lunch_target != None:
@@ -136,7 +137,7 @@ def define_lunch_target_variant_modules(target, variant, registry, modules, lunc
 
     formatter = lambda s : s.replace("%b", kernel_build).replace("%t", target)
 
-    headers = ["//msm-kernel:all_headers"] +  registry.hdrs + [":{}_headers".format(target)]
+    headers = [KERNEL + ":all_headers"] +  registry.hdrs + [":{}_headers".format(target)]
     print(headers)
 
     all_module_rules = []

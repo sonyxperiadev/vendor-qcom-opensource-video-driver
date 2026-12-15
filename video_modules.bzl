@@ -35,6 +35,20 @@ module_entry(
         "driver/vidc/src/msm_vidc_synx.c",
         ],
     config_srcs = {
+        "CONFIG_MSM_VIDC_KALAMA" : [
+            "driver/variant/iris3/src/msm_vidc_buffer_iris3.c",
+            "driver/variant/iris3/src/msm_vidc_power_iris3.c",
+            "driver/variant/iris3/src/msm_vidc_bus_iris3.c",
+            "driver/variant/iris3/src/msm_vidc_clock_iris3.c",
+            "driver/variant/iris3/src/msm_vidc_iris3.c",
+            "driver/platform/kalama/src/msm_vidc_kalama.c",
+        ],
+        "CONFIG_MSM_VIDC_PARROT" : [
+            "driver/variant/iris2/src/msm_vidc_buffer_iris2.c",
+            "driver/variant/iris2/src/msm_vidc_power_iris2.c",
+            "driver/variant/iris2/src/msm_vidc_iris2.c",
+            "driver/platform/parrot/src/msm_vidc_parrot.c",
+        ],
         "CONFIG_MSM_VIDC_PINEAPPLE" : [
             "driver/variant/iris33/src/msm_vidc_buffer_iris33.c",
             "driver/variant/iris33/src/msm_vidc_bus_iris33.c",
@@ -58,11 +72,17 @@ module_entry(
             "driver/platform/tuna/src/msm_vidc_tuna.c",
             "driver/platform/kera/src/msm_vidc_kera.c",
         ],
+        "CONFIG_MSM_VIDC_WAIPIO" : [
+            "driver/variant/iris2/src/msm_vidc_buffer_iris2.c",
+            "driver/variant/iris2/src/msm_vidc_power_iris2.c",
+            "driver/variant/iris2/src/msm_vidc_iris2.c",
+            "driver/platform/waipio/src/msm_vidc_waipio.c",
+        ],
     },
     deps = [
-            "//vendor/qcom/opensource/mm-drivers:mm_drivers_headers",
-            "//vendor/qcom/opensource/synx-kernel:synx_headers",
-            "//vendor/qcom/opensource/mmrm-driver:%b_mmrm_driver",
+            "//modules/mm:mm_drivers_headers",
+            "//modules/synx:synx_headers",
+            "//modules/mmrm:%b_mmrm_driver",
         ],
 )
 
