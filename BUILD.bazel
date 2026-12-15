@@ -14,11 +14,27 @@ ddk_headers(
 )
 
 ddk_headers(
+    name = "kalama_headers",
+    hdrs = glob([
+      "driver/platform/kalama/inc/*.h",
+    ]),
+    includes = ["driver/platform/kalama/inc"]
+)
+
+ddk_headers(
     name = "pineapple_headers",
     hdrs = glob([
       "driver/platform/pineapple/inc/*.h",
     ]),
     includes = ["driver/platform/pineapple/inc"]
+)
+
+ddk_headers(
+    name = "parrot_headers",
+    hdrs = glob([
+      "driver/platform/parrot/inc/*.h",
+    ]),
+    includes = ["driver/platform/parrot/inc"]
 )
 
 ddk_headers(
@@ -43,6 +59,30 @@ ddk_headers(
       "driver/platform/kera/inc/*.h",
     ]),
     includes = ["driver/platform/kera/inc"]
+)
+
+ddk_headers(
+    name = "waipio_headers",
+    hdrs = glob([
+      "driver/platform/waipio/inc/*.h",
+    ]),
+    includes = ["driver/platform/waipio/inc"]
+)
+
+ddk_headers(
+    name = "iris2_headers",
+    hdrs = glob([
+      "driver/variant/iris2/inc/*.h",
+    ]),
+    includes = ["driver/variant/iris2/inc"]
+)
+
+ddk_headers(
+    name = "iris3_headers",
+    hdrs = glob([
+      "driver/variant/iris3/inc/*.h",
+    ]),
+    includes = ["driver/variant/iris3/inc"]
 )
 
 ddk_headers(
@@ -73,7 +113,7 @@ ddk_headers(
 
 ddk_headers(
     name = "video_driver_headers",
-    hdrs = [":uapi_headers", "pineapple_headers", "sun_headers", "tuna_headers", "kera_headers", "iris33_headers", "iris35_headers", "vidc_headers"]
+    hdrs = [":uapi_headers", "kalama_headers", "parrot_headers", "pineapple_headers", "sun_headers", "tuna_headers", "kera_headers", "waipio_headers", "iris2_headers", "iris3_headers", "iris33_headers", "iris35_headers", "vidc_headers"]
 )
 
 load(":target.bzl", "define_target_modules")
